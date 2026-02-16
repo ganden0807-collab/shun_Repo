@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>板橋区 制度案内サポート</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; background: #f0f4f8; color: #333; }
+
+.header {
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: white; padding: 20px; text-align: center;
+}
+.header h1 { font-size: 1.5rem; margin-bottom: 4px; }
+.header p { font-size: 0.85rem; opacity: 0.9; }
+
+.container { max-width: 800px; margin: 0 auto; padding: 16px; }
+
+/* ステップ表示 */
+.step-indicator {
+  display: flex; justify-content: center; gap: 8px; margin: 16px 0;
+}
+.step-dot {
+  width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1;
+  transition: background 0.3s;
+}
+.step-dot.active { background: #2563eb; }
+.step-dot.done { background: #22c55e; }
+
+/* 質問カード */
+.question-card {
+  background: white; border-radius: 12px; padding: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px;
+}
+.question-card h2 { font-size: 1.1rem; margin-bottom: 16px; color: #1e293b; }
+.question-card p.sub { font-size: 0.85rem; color: #64748b; margin-bottom: 12px; }
+
+/* 選択ボタン */
+.options { display: flex; flex-wrap: wrap; gap: 10px; }
+.opt-btn {
+  padding: 12px 20px; border: 2px solid #e2e8f0; border-radius: 8px;
+  background: white; cursor: pointer; font-size: 0.95rem; transition: all 0.2s;
+  flex: 1 1 calc(50% - 10px); min-width: 140px; text-align: center;
+}
+.opt-btn:hover { border-color: #2563eb; background: #eff6ff; }
+.opt-btn.selected { border-color: #2563eb; background: #dbeafe; font-weight: bold; }
+.opt-btn .icon { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+
+/* チェックボックス形式 */
+.check-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.check-btn {
+  padding: 10px 16px; border: 2px solid #e2e8f0; border-radius: 8px;
+  background: white; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;
+}
+.check-btn:hover { border-color: #2563eb; }
+.check-btn.selected { border-color: #2563eb; background: #dbeafe; }
+
+/* 次へボタン */
+.next-btn {
+  display: block; width: 100%; padding: 14px; margin-top: 16px;
+  background: #2563eb; color: white; border: none; border-radius: 8px;
+  font-size: 1rem; font-weight: bold; cursor: pointer; transition: background 0.2s;
+}
+.next-btn:hover { background: #1d4ed8; }
+.next-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+
+/* 戻るボタン */
+.back-btn {
+  display: inline-block; padding: 8px 16px; margin-bottom: 12px;
+  background: none; border: 1px solid #cbd5e1; border-radius: 6px;
+  font-size: 0.85rem; cursor: pointer; color: #64748b;
+}
+.back-btn:hover { background: #f1f5f9; }
+
+/* 結果カード */
+.results-section h2 { font-size: 1.2rem; margin-bottom: 16px; color: #1e293b; }
+.result-card {
+  background: white; border-radius: 12px; padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 12px;
+  border-left: 4px solid #2563eb;
+}
+.result-card.high { border-left-color: #f59e0b; }
+.result-card h3 { font-size: 1rem; color: #1e293b; margin-bottom: 8px; }
+.result-card .category-tag {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  font-size: 0.75rem; margin-bottom: 8px; color: white;
+}
+.tag-kaigo { background: #f59e0b; }
+.tag-kokuho { background: #22c55e; }
+.tag-kosodate { background: #ec4899; }
+.tag-shougai { background: #8b5cf6; }
+.result-card .desc { font-size: 0.9rem; color: #475569; line-height: 1.6; margin-bottom: 8px; }
+.result-card .contact { font-size: 0.8rem; color: #64748b; background: #f8fafc; padding: 8px; border-radius: 6px; }
+
+.no-result {
+  text-align: center; padding: 40px; color: #64748b;
+}
+.no-result .icon { font-size: 2rem; margin-bottom: 8px; }
+
+.restart-btn {
+  display: block; width: 100%; padding: 14px; margin-top: 20px;
+  background: #64748b; color: white; border: none; border-radius: 8px;
+  font-size: 1rem; cursor: pointer;
+}
+.restart-btn:hover { background: #475569; }
+
+.match-reason {
+  font-size: 0.8rem; color: #2563eb; margin-bottom: 6px; font-weight: bold;
+}
+
+.hidden { display: none; }
+
+footer {
+  text-align: center; padding: 20px; font-size: 0.75rem; color: #94a3b8;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>板橋区 制度案内サポート</h1>
+  <p>あなたの状況にあった制度・サービスをご案内します</p>
+</div>
+
+<div class="container">
+  <div class="step-indicator" id="stepIndicator"></div>
+  <div id="app"></div>
+</div>
+
+<footer>
+  ※このツールは参考情報です。詳細は各窓口にお問い合わせください。<br>
+  出典：板橋区 介護保険制度のしくみ / 国民健康保険のしおり / 障がい者福祉のしおり / 子育て情報ブック（令和7年度）
+</footer>
+
+<script>
+// ============================================================
+// 制度データベース
+// ============================================================
+const programs = [
+  // ========== 介護保険 ==========
+  {
+    id: "kaigo_homehelp",
+    name: "訪問介護（ホームヘルプサービス）",
+    category: "kaigo", categoryLabel: "介護保険",
+    desc: "ホームヘルパーが自宅を訪問し、食事・入浴・排せつなどの身体介護や、掃除・洗濯・買い物・調理などの生活援助を行います。",
+    target: "要介護1〜5の認定を受けた方",
+    contact: "介護保険課 ☎ 3579-2357 ／ おとしより相談センター（地域包括支援センター）",
+    tags: ["高齢者", "介護", "在宅", "家事", "身体介護", "生活援助", "掃除", "洗濯", "買い物", "料理", "食事"],
+    situations: ["elderly_care", "daily_life_difficulty", "housework_difficulty"]
+  },
+  {
+    id: "kaigo_dayservice",
+    name: "通所介護（デイサービス）",
+    category: "kaigo", categoryLabel: "介護保険",
+    desc: "デイサービスセンターで食事・入浴などの介護や機能訓練を日帰りで受けられます。",
+    target: "要介護1〜5の認定を受けた方",
+    contact: "介護保険課 ☎ 3579-2357",
+    tags: ["高齢者", "介護", "通所", "リハビリ", "機能訓練", "日帰り", "入浴"],
+    situations: ["elderly_care", "rehabilitation", "isolation"]
+  },
+  {
+    id: "kaigo_daycare",
+    name: "通所リハビリテーション（デイケア）",
+    category: "kaigo", categoryLabel: "介護保険",
+    desc: "介護老人保健施設や病院・診療所で、日帰りの機能訓練などを受けられます。",
+    target: "要介護1〜5の認定を受けた方",
+    contact: "介護保険課 ☎ 3579-2357",
+    tags: ["高齢者", "介護", "リハビリ", "機能訓練"],
+    situations: ["elderly_care", "rehabilitation"]
+  },
+  {
+    id: "kaigo_visiting_nurse",
+    name: "訪問看護",
+    category: "kaigo", categoryLabel: "介護保険",
+    desc: "看護師などが自宅を訪問し、床ずれの手当てや点滴の管理などの医療的ケアを行います。",
+    target: "要介護1〜5 または 要支援1・2の認定を受けた方",
+    contact: "介護保険課 ☎ 3579-2357",
+    tags: ["高齢者", "介護", "在宅", "医療", "看護", "点滴", "床ずれ"],
+    situations: ["elderly_care", "medical_needs"]
+  },
+  {
+    id: "kaigo_visiting_bath",
+    name: "訪問入浴介護",
+    category: "kaigo", categoryLabel: "介護保険",
+    desc: "自宅に浴槽を持ち込み、入浴の介助を受けられます。",
+    target: "要介護1〜5の認定を受けた方",
+    contact: "介護保険課 ☎ 3579-2357",
+    tags: ["高齢者", "介護", "入浴", "在宅"],
+    situations: ["elderly_care", "daily_life_difficulty"]
+  },
+  {
+    id: "kaigo_shortstay",
+    name: "短期入所生活介護（ショートステイ）",
+    category: "kaigo", categoryLabel: "介護保険",
+    desc: "介護老人福祉施設などに短期間入所し、食事・入浴などの介護や機能訓練が受けられます。家族の介護負担軽減にも。",
+    target: "要介護1〜5の認定を受けた方",
+    contact: "介護保険課 ☎ 3579-2357",
+    tags: ["高齢者", "介護", "短期入所", "家族", "負担軽減", "レスパイト"],
+    situations: ["elderly_care", "caregiver_burden"]
+  },
+  {
+    id: "kaigo_facility",
+    name: "介護保険施設サービス（特養・老健など）",
+    category: "kaigo", categoryLabel: "介護保険",
+    desc: "特別養護老人ホーム（要介護3以上）、介護老人保健施設、介護医療院への入所ができます。",
+    target: "要介護1〜5の認定を受けた方（特養は原則要介護3以上）",
+    contact: "介護保険課 ☎ 3579-2357",
+    tags: ["高齢者", "介護", "施設", "入所", "特養", "老人ホーム"],
+    situations: ["elderly_care", "facility_admission"]
+  },
+  {
+    id: "kaigo_equipment",
+    name: "福祉用具貸与・購入",
+    category: "kaigo", categoryLabel: "介護保険",
+    desc: "車いす、特殊ベッド、歩行器、手すり等の福祉用具の貸与や、ポータブルトイレ・入浴補助用具等の購入費支給を受けられます。",
+    target: "要介護・要支援の認定を受けた方",
+    contact: "介護保険課 ☎ 3579-2357",
+    tags: ["高齢者", "介護", "福祉用具", "車いす", "ベッド", "手すり", "歩行器"],
+    situations: ["elderly_care", "daily_life_difficulty"]
+  },
+  {
+    id: "kaigo_housing",
+    name: "住宅改修費の支給",
+    category: "kaigo", categoryLabel: "介護保険",
+    desc: "手すりの取付、段差の解消、滑り防止のための床材変更、引き戸への取替え等の住宅改修費が支給されます（上限20万円）。",
+    target: "要介護・要支援の認定を受けた方",
+    contact: "介護保険課給付係 ☎ 3579-2356",
+    tags: ["高齢者", "介護", "住宅改修", "手すり", "段差", "バリアフリー"],
+    situations: ["elderly_care", "housing_modification"]
+  },
+  {
+    id: "kaigo_prevention",
+    name: "介護予防・生活支援サービス事業（総合事業）",
+    category: "kaigo", categoryLabel: "介護保険",
+    desc: "65歳以上の方で生活機能の低下がみられる方向けの訪問型・通所型サービス。介護認定がなくても利用可能です。",
+    target: "65歳以上で生活機能の低下がみられる方（事業対象者）",
+    contact: "おとしより保健福祉センター介護予防係 ☎ 5970-1117",
+    tags: ["高齢者", "予防", "生活支援", "通所", "訪問"],
+    situations: ["elderly_prevention", "daily_life_difficulty", "isolation"]
+  },
+  {
+    id: "kaigo_consultation",
+    name: "おとしより相談センター（地域包括支援センター）",
+    category: "kaigo", categoryLabel: "介護保険",
+    desc: "高齢者の総合相談窓口です。介護・福祉・健康・医療など、あらゆる相談を受け付けています。区内に19か所。",
+    target: "高齢者やそのご家族",
+    contact: "長寿社会推進課高齢者相談係 ☎ 3579-2464",
+    tags: ["高齢者", "相談", "介護", "福祉", "総合相談"],
+    situations: ["elderly_care", "elderly_prevention", "caregiver_burden", "consultation"]
+  },
+  {
+    id: "kaigo_premium_reduction",
+    name: "介護保険料の減免・軽減",
+    category: "kaigo", categoryLabel: "介護保険",
+    desc: "低所得の方は介護保険料が軽減されます。災害や失業等の特別な事情がある場合は減免制度があります。",
+    target: "65歳以上で保険料の支払いが困難な方",
+    contact: "介護保険課資格保険料係 ☎ 3579-2359",
+    tags: ["高齢者", "保険料", "減免", "軽減", "低所得", "経済的困難"],
+    situations: ["financial_difficulty", "elderly_care"]
+  },
+  // ========== 国民健康保険 ==========
+  {
+    id: "kokuho_join",
+    name: "国民健康保険の加入",
+    category: "kokuho", categoryLabel: "国民健康保険",
+    desc: "退職して職場の健康保険をやめた方、自営業の方、アルバイトで職場の保険に未加入の方が加入できます。",
+    target: "他の健康保険に加入していない75歳未満の方",
+    contact: "国保資格係 ☎ 03-3579-2406",
+    tags: ["健康保険", "退職", "自営業", "加入", "国保"],
+    situations: ["no_insurance", "job_loss"]
+  },
+  {
+    id: "kokuho_reduction",
+    name: "国民健康保険料の軽減・減免",
+    category: "kokuho", categoryLabel: "国民健康保険",
+    desc: "低所得世帯は保険料が7割・5割・2割軽減されます。倒産・解雇等による非自発的失業者は保険料が軽減されます。災害や所得の激減等の場合は減免制度もあります。",
+    target: "保険料の支払いが困難な方",
+    contact: "国保資格係 ☎ 03-3579-2406 ／ 保険料についての相談は収納係 ☎ 03-3579-2425",
+    tags: ["国保", "保険料", "軽減", "減免", "低所得", "失業", "経済的困難", "倒産", "解雇"],
+    situations: ["financial_difficulty", "job_loss"]
+  },
+  {
+    id: "kokuho_highcost",
+    name: "高額療養費",
+    category: "kokuho", categoryLabel: "国民健康保険",
+    desc: "1か月の医療費の自己負担額が限度額を超えた場合、超過分が支給されます。事前に限度額適用認定証を取得すると窓口支払いが限度額までに。",
+    target: "国保加入者",
+    contact: "国保給付係 ☎ 03-3579-2406",
+    tags: ["国保", "医療費", "高額", "入院", "手術", "限度額"],
+    situations: ["medical_cost", "medical_needs"]
+  },
+  {
+    id: "kokuho_birth",
+    name: "出産育児一時金",
+    category: "kokuho", categoryLabel: "国民健康保険",
+    desc: "国保加入者が出産したとき、出産育児一時金が支給されます。",
+    target: "国保に加入している出産した方",
+    contact: "国保給付係 ☎ 03-3579-2406",
+    tags: ["国保", "出産", "妊娠", "一時金"],
+    situations: ["pregnancy_birth"]
+  },
+  {
+    id: "kokuho_funeral",
+    name: "葬祭費の支給",
+    category: "kokuho", categoryLabel: "国民健康保険",
+    desc: "国保加入者が亡くなられたとき、葬祭を行った方に葬祭費が支給されます。",
+    target: "国保加入者が亡くなったとき",
+    contact: "国保給付係 ☎ 03-3579-2406",
+    tags: ["国保", "葬祭", "死亡"],
+    situations: ["bereavement"]
+  },
+  {
+    id: "kokuho_checkup",
+    name: "特定健康診査・特定保健指導",
+    category: "kokuho", categoryLabel: "国民健康保険",
+    desc: "40〜74歳の国保加入者を対象に、メタボリックシンドロームに着目した健診を無料で実施しています。",
+    target: "40〜74歳の国保加入者",
+    contact: "国保年金課 ☎ 03-3579-2406",
+    tags: ["国保", "健診", "健康診断", "メタボ", "無料"],
+    situations: ["health_checkup"]
+  },
+  {
+    id: "kokuho_massage",
+    name: "はり・きゅう・マッサージ施術割引券",
+    category: "kokuho", categoryLabel: "国民健康保険",
+    desc: "国保加入者に、はり・きゅう・マッサージ・指圧の施術割引券を交付しています。",
+    target: "国保加入者",
+    contact: "国保年金課 ☎ 03-3579-2406",
+    tags: ["国保", "マッサージ", "はり", "きゅう", "割引"],
+    situations: ["health_checkup"]
+  },
+  // ========== 子育て ==========
+  {
+    id: "kosodate_boshi_techo",
+    name: "母子健康手帳・妊婦健診",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "妊娠がわかったら母子健康手帳を受け取りましょう。妊婦健康診査の受診票（14回分）も交付されます。",
+    target: "妊娠中の方",
+    contact: "健康福祉センター（板橋・上板橋・赤塚・志村・高島平）",
+    tags: ["妊娠", "出産", "母子手帳", "妊婦健診", "健康診査"],
+    situations: ["pregnancy_birth"]
+  },
+  {
+    id: "kosodate_ninshin_todoke",
+    name: "妊娠届出・出産ナビゲーション事業",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "妊娠届出時に保健師等による面接を実施。出産・育児の計画を一緒に考え、必要なサービスにつなげます。",
+    target: "妊娠した方",
+    contact: "健康福祉センター",
+    tags: ["妊娠", "出産", "相談", "保健師"],
+    situations: ["pregnancy_birth", "consultation"]
+  },
+  {
+    id: "kosodate_welcome_baby",
+    name: "ウェルカムベビー講座",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "初めて赤ちゃんを迎えるご家庭向けの講座。沐浴体験や育児の基礎知識を学べます。",
+    target: "初めて出産する方とそのパートナー",
+    contact: "健康福祉センター",
+    tags: ["妊娠", "出産", "初産", "沐浴", "講座", "パパ"],
+    situations: ["pregnancy_birth"]
+  },
+  {
+    id: "kosodate_maternity_assist",
+    name: "妊婦助産制度・入院助産",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "経済的な理由で病院に入院して出産ができない妊婦の方に、助産施設での入院出産費用を助成します。",
+    target: "経済的に出産費用の支払いが困難な妊婦",
+    contact: "子育て支援課 ☎ 3579-2475",
+    tags: ["妊娠", "出産", "経済的困難", "助産", "費用"],
+    situations: ["pregnancy_birth", "financial_difficulty"]
+  },
+  {
+    id: "kosodate_nyuyoji_iryo",
+    name: "乳幼児医療証（マル乳）・子ども医療証",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "乳幼児・子どもの医療費の自己負担分を助成します。保険診療の自己負担がなくなります。",
+    target: "中学3年生までの子ども（所得制限なし）",
+    contact: "子育て支援課子どもの手当医療係 ☎ 3579-2475",
+    tags: ["子ども", "医療費", "助成", "乳幼児", "無料"],
+    situations: ["child_medical", "child_raising"]
+  },
+  {
+    id: "kosodate_jidou_teate",
+    name: "児童手当",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "中学校修了前（15歳到達後の最初の3月31日まで）の児童を養育している方に支給されます。",
+    target: "中学生以下の子どもを養育する方",
+    contact: "子育て支援課 ☎ 3579-2475",
+    tags: ["子ども", "手当", "児童手当", "給付"],
+    situations: ["child_raising", "financial_difficulty"]
+  },
+  {
+    id: "kosodate_hitorioya",
+    name: "ひとり親家庭への援助",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "児童扶養手当、ひとり親家庭等医療費助成（マル親）、就労支援など各種支援があります。",
+    target: "ひとり親家庭の方",
+    contact: "子育て支援課 ☎ 3579-2475",
+    tags: ["ひとり親", "シングルマザー", "シングルファザー", "児童扶養手当", "医療費", "就労"],
+    situations: ["single_parent", "financial_difficulty"]
+  },
+  {
+    id: "kosodate_hoiku",
+    name: "保育園・認可保育施設",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "仕事や病気などで子どもの保育ができない場合、認可保育園・小規模保育・認定こども園などを利用できます。",
+    target: "保育が必要な0〜5歳の子どものいる家庭",
+    contact: "保育サービス課 ☎ 3579-2480",
+    tags: ["保育園", "保育", "仕事", "共働き", "預ける"],
+    situations: ["child_raising", "childcare_needed"]
+  },
+  {
+    id: "kosodate_ichiji_hoiku",
+    name: "一時保育",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "保護者の通院・冠婚葬祭・リフレッシュ等の際に一時的にお子さんを預かります。",
+    target: "一時的に保育が必要な家庭",
+    contact: "各実施保育園へ直接お問い合わせ",
+    tags: ["保育", "一時預かり", "リフレッシュ", "通院"],
+    situations: ["child_raising", "childcare_needed", "caregiver_burden"]
+  },
+  {
+    id: "kosodate_family_support",
+    name: "ファミリー・サポート・センター事業",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "地域の中で子育ての援助を受けたい方と援助したい方をマッチングするサービスです。保育園の送迎や預かりなど。",
+    target: "子育て中の保護者",
+    contact: "ファミリー・サポート・センター",
+    tags: ["子育て", "援助", "送迎", "預かり", "地域"],
+    situations: ["child_raising", "childcare_needed"]
+  },
+  {
+    id: "kosodate_short_stay",
+    name: "子どもショートステイ・トワイライトステイ",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "保護者が病気・出張等で一時的に子どもの世話ができない場合、施設で預かります。夜間の預かり（トワイライト）も。",
+    target: "一時的に養育困難な家庭の子ども",
+    contact: "子ども家庭支援センター ☎ 3579-2656",
+    tags: ["子ども", "預かり", "ショートステイ", "病気", "出張"],
+    situations: ["child_raising", "childcare_needed", "caregiver_burden"]
+  },
+  {
+    id: "kosodate_sango_care",
+    name: "産後ケア事業",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "出産後のお母さんの心身のケアや授乳相談、育児サポートを宿泊型・日帰り型・訪問型で実施しています。",
+    target: "産後のお母さんと赤ちゃん",
+    contact: "健康福祉センター",
+    tags: ["産後", "ケア", "授乳", "育児", "出産", "心身"],
+    situations: ["pregnancy_birth", "child_raising", "mental_health"]
+  },
+  {
+    id: "kosodate_newborn_visit",
+    name: "新生児訪問・こんにちは赤ちゃん訪問",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "助産師・保健師が自宅を訪問し、赤ちゃんの体重測定や育児相談を行います。生後4か月までの全戸訪問。",
+    target: "生後4か月までの赤ちゃんがいるすべての家庭",
+    contact: "健康福祉センター",
+    tags: ["新生児", "赤ちゃん", "訪問", "育児相談", "体重"],
+    situations: ["pregnancy_birth", "child_raising"]
+  },
+  {
+    id: "kosodate_sukusuku",
+    name: "すくすくカード事業",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "妊娠中〜3歳未満のお子さんの保護者に、育児不安軽減・リフレッシュ等に使えるサービス利用券（カード）を配付。",
+    target: "妊娠中〜3歳未満のお子さんの保護者",
+    contact: "子育て支援課 ☎ 3579-2475",
+    tags: ["子育て", "リフレッシュ", "カード", "妊娠"],
+    situations: ["pregnancy_birth", "child_raising", "caregiver_burden"]
+  },
+  {
+    id: "kosodate_consultation",
+    name: "子育ての相談窓口",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "子育ての不安・悩みについて、板橋区立子ども家庭支援センター、児童館、健康福祉センター等で相談できます。発育の心配、育児の悩みなど。",
+    target: "子育て中の保護者",
+    contact: "子ども家庭支援センター ☎ 3579-2656 ／ 子育てなんでも相談 ☎ 3579-2475",
+    tags: ["子育て", "相談", "悩み", "不安", "発達", "育児"],
+    situations: ["child_raising", "mental_health", "consultation"]
+  },
+  {
+    id: "kosodate_youchien",
+    name: "幼稚園等入園料補助金・保育料軽減",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "私立幼稚園等の入園料補助金、保育料負担軽減補助金、幼稚園の預かり保育料無償化があります。",
+    target: "幼稚園に通う子どもの保護者",
+    contact: "学務課 ☎ 3579-2611",
+    tags: ["幼稚園", "保育料", "補助金", "入園", "無償化"],
+    situations: ["child_raising", "financial_difficulty"]
+  },
+  {
+    id: "kosodate_shugaku_enjo",
+    name: "就学援助",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "経済的な理由で就学が困難な小・中学生の保護者に、学用品費、給食費、修学旅行費等を援助します。",
+    target: "経済的に就学困難な小中学生の保護者",
+    contact: "学務課 ☎ 3579-2611",
+    tags: ["学校", "経済的困難", "学用品", "給食費", "援助"],
+    situations: ["child_raising", "financial_difficulty"]
+  },
+  {
+    id: "kosodate_after_school",
+    name: "放課後対策事業「あいキッズ」",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "小学校の放課後、校内で安全に過ごせる場を提供。遊びや学習の支援を行います。全校で実施。",
+    target: "板橋区立小学校に在籍する全児童",
+    contact: "地域教育力推進課 ☎ 3579-2637",
+    tags: ["放課後", "小学生", "学童", "預かり"],
+    situations: ["child_raising", "childcare_needed"]
+  },
+  {
+    id: "kosodate_disability_child",
+    name: "障がいのあるお子さんや家庭のために",
+    category: "kosodate", categoryLabel: "子育て",
+    desc: "発達に不安のあるお子さんの相談、療育、特別児童扶養手当等の支援があります。",
+    target: "障がいや発達に不安のあるお子さんの保護者",
+    contact: "子ども家庭支援センター ☎ 3579-2656",
+    tags: ["子ども", "障がい", "発達", "療育", "手当"],
+    situations: ["child_raising", "disability"]
+  },
+  // ========== 障害福祉 ==========
+  {
+    id: "shougai_techou",
+    name: "障害者手帳の取得",
+    category: "shougai", categoryLabel: "障害福祉",
+    desc: "身体障害者手帳・愛の手帳（知的障害）・精神障害者保健福祉手帳の交付を受けることで、各種サービスを利用できます。",
+    target: "身体・知的・精神に障がいのある方",
+    contact: "障がい者福祉課 ☎ 3579-2362",
+    tags: ["障がい", "手帳", "身体障害", "知的障害", "精神障害"],
+    situations: ["disability"]
+  },
+  {
+    id: "shougai_iryo_josei",
+    name: "心身障害者医療費助成（マル障）",
+    category: "shougai", categoryLabel: "障害福祉",
+    desc: "障害者手帳をお持ちの方の医療費の自己負担分を助成します。",
+    target: "身体障害者手帳1・2級、愛の手帳1・2度、精神障害者保健福祉手帳1級の方（所得制限あり）",
+    contact: "障がい者福祉課 ☎ 3579-2362",
+    tags: ["障がい", "医療費", "助成"],
+    situations: ["disability", "medical_cost"]
+  },
+  {
+    id: "shougai_teate",
+    name: "各種障害者手当",
+    category: "shougai", categoryLabel: "障害福祉",
+    desc: "特別障害者手当、重度心身障害者手当、心身障害者福祉手当、児童育成手当（育成）など各種手当があります。",
+    target: "障害者手帳をお持ちの方（手当により要件が異なる）",
+    contact: "障がい者福祉課 ☎ 3579-2362",
+    tags: ["障がい", "手当", "給付", "重度"],
+    situations: ["disability", "financial_difficulty"]
+  },
+  {
+    id: "shougai_taxi",
+    name: "福祉タクシー券・自動車燃料券",
+    category: "shougai", categoryLabel: "障害福祉",
+    desc: "タクシー利用券または自動車燃料券のどちらかを選択して交付を受けられます。外出支援のための制度です。",
+    target: "一定の障害等級に該当する方",
+    contact: "障がい者福祉課 ☎ 3579-2362",
+    tags: ["障がい", "タクシー", "交通", "外出", "移動"],
+    situations: ["disability", "transportation"]
+  },
+  {
+    id: "shougai_jiritsu",
+    name: "自立支援給付（障害福祉サービス）",
+    category: "shougai", categoryLabel: "障害福祉",
+    desc: "居宅介護（ホームヘルプ）、生活介護、就労移行支援、就労継続支援、グループホーム等の障害福祉サービスを利用できます。",
+    target: "障害者手帳をお持ちの方、難病の方",
+    contact: "障がいサービス課 ☎ 3579-2362",
+    tags: ["障がい", "ヘルプ", "就労", "グループホーム", "生活介護", "居宅介護"],
+    situations: ["disability", "daily_life_difficulty", "employment"]
+  },
+  {
+    id: "shougai_idou",
+    name: "移動支援",
+    category: "shougai", categoryLabel: "障害福祉",
+    desc: "外出が困難な障がいのある方の社会参加のための外出をガイドヘルパーが支援します。",
+    target: "障害者手帳をお持ちの方",
+    contact: "障がいサービス課 ☎ 3579-2362",
+    tags: ["障がい", "移動", "外出", "ガイドヘルパー"],
+    situations: ["disability", "transportation"]
+  },
+  {
+    id: "shougai_nichijo",
+    name: "日常生活用具の給付",
+    category: "shougai", categoryLabel: "障害福祉",
+    desc: "障がいのある方の日常生活を支援するための用具（特殊寝台、入浴補助用具、ストマ装具等）を給付します。",
+    target: "障害者手帳をお持ちの方",
+    contact: "障がい者福祉課 ☎ 3579-2362",
+    tags: ["障がい", "日常生活用具", "補装具", "福祉用具"],
+    situations: ["disability", "daily_life_difficulty"]
+  },
+  {
+    id: "shougai_housing",
+    name: "住宅設備改善",
+    category: "shougai", categoryLabel: "障害福祉",
+    desc: "障がいのある方の住宅のバリアフリー改修（浴室・トイレの改修、手すりの設置等）の費用を助成します。",
+    target: "障害者手帳をお持ちの方",
+    contact: "障がい者福祉課 ☎ 3579-2362",
+    tags: ["障がい", "住宅", "改修", "バリアフリー", "手すり"],
+    situations: ["disability", "housing_modification"]
+  },
+  {
+    id: "shougai_seishin_iryo",
+    name: "精神通院医療（自立支援医療）",
+    category: "shougai", categoryLabel: "障害福祉",
+    desc: "精神疾患の通院医療費の自己負担が原則1割に軽減されます。",
+    target: "精神疾患で通院治療中の方",
+    contact: "障がい者福祉課 ☎ 3579-2362",
+    tags: ["精神", "通院", "医療費", "軽減", "自立支援"],
+    situations: ["disability", "mental_health", "medical_cost"]
+  },
+  {
+    id: "shougai_shurou",
+    name: "障がい者の就労・雇用の相談",
+    category: "shougai", categoryLabel: "障害福祉",
+    desc: "障がいのある方の就労に関する相談、職業訓練、就労移行支援、就労継続支援（A型・B型）などの支援があります。",
+    target: "障がいのある方で就労を希望する方",
+    contact: "板橋区立障がい者就労援助センター（ハート・ワーク）",
+    tags: ["障がい", "就労", "仕事", "雇用", "職業訓練"],
+    situations: ["disability", "employment"]
+  },
+  {
+    id: "shougai_soudan",
+    name: "障がいに関する各種相談",
+    category: "shougai", categoryLabel: "障害福祉",
+    desc: "障がいに関する総合相談、権利擁護、虐待防止、成年後見制度の相談ができます。身体・知的障がい者相談員もいます。",
+    target: "障がいのある方やそのご家族",
+    contact: "障がい者福祉課 ☎ 3579-2362",
+    tags: ["障がい", "相談", "権利", "虐待", "成年後見"],
+    situations: ["disability", "consultation"]
+  },
+  {
+    id: "shougai_respite",
+    name: "重症心身障がい児（者）等在宅レスパイト事業",
+    category: "shougai", categoryLabel: "障害福祉",
+    desc: "重症心身障がい児（者）等の介護者が休息できるよう、看護師等を自宅に派遣します。",
+    target: "重症心身障がい児（者）等の介護者",
+    contact: "障がいサービス課 ☎ 3579-2362",
+    tags: ["障がい", "介護者", "休息", "レスパイト", "重症"],
+    situations: ["disability", "caregiver_burden"]
+  },
+  {
+    id: "shougai_emergency",
+    name: "緊急通報システム・防災支援",
+    category: "shougai", categoryLabel: "障害福祉",
+    desc: "緊急通報システム機器の設置、119番ファクシミリ通報、避難行動要支援者名簿制度、非常用電源装置給付など。",
+    target: "障害者手帳をお持ちの方（制度により要件が異なる）",
+    contact: "障がい者福祉課 ☎ 3579-2362",
+    tags: ["障がい", "緊急", "防災", "119番", "避難"],
+    situations: ["disability", "emergency"]
+  },
+  {
+    id: "shougai_nanbyou",
+    name: "難病医療費等の助成",
+    category: "shougai", categoryLabel: "障害福祉",
+    desc: "指定難病の方の医療費助成、小児慢性特定疾病の医療費助成などがあります。",
+    target: "難病の方、小児慢性特定疾病のお子さん",
+    contact: "板橋健康福祉センター ☎ 3579-2333",
+    tags: ["難病", "医療費", "助成", "慢性疾病"],
+    situations: ["disability", "medical_cost"]
+  },
+  {
+    id: "shougai_seikatsu_hogo",
+    name: "生活保護（生活の相談）",
+    category: "shougai", categoryLabel: "障害福祉",
+    desc: "生活に困窮している方に最低限度の生活を保障し、自立を助ける制度です。",
+    target: "生活に困窮している方",
+    contact: "板橋福祉課 ☎ 3579-2322 ／ 赤塚福祉課 ☎ 3938-5126 ／ 志村福祉課 ☎ 3968-2331",
+    tags: ["生活保護", "生活困窮", "経済的困難", "最低限度"],
+    situations: ["financial_difficulty"]
+  }
+];
+
+// ============================================================
+// 質問ステップ定義
+// ============================================================
+const steps = [
+  {
+    id: "who",
+    question: "どなたのことでお困りですか？",
+    sub: "一番近いものを選んでください",
+    type: "single",
+    options: [
+      { value: "self_elderly", label: "自分自身（65歳以上）", icon: "👴" },
+      { value: "family_elderly", label: "家族の介護（高齢者）", icon: "👨‍👩‍👦" },
+      { value: "self_adult", label: "自分自身（18〜64歳）", icon: "🧑" },
+      { value: "child", label: "子ども・子育て", icon: "👶" },
+      { value: "disability", label: "障がいのある方", icon: "♿" },
+      { value: "pregnancy", label: "妊娠・出産", icon: "🤰" }
+    ]
+  },
+  {
+    id: "troubles",
+    question: "どんなことでお困りですか？",
+    sub: "あてはまるものをすべて選んでください（複数可）",
+    type: "multi",
+    optionsFunc: (answers) => {
+      const who = answers.who;
+      const base = [
+        { value: "financial_difficulty", label: "お金・経済的な困りごと" },
+        { value: "consultation", label: "まずは誰かに相談したい" }
+      ];
+      if (who === "self_elderly" || who === "family_elderly") {
+        return [
+          { value: "daily_life_difficulty", label: "日常生活が難しい（食事・入浴・家事など）" },
+          { value: "medical_needs", label: "医療的なケアが必要" },
+          { value: "rehabilitation", label: "リハビリ・機能回復したい" },
+          { value: "caregiver_burden", label: "介護する側の負担が大きい" },
+          { value: "facility_admission", label: "施設への入所を考えている" },
+          { value: "housing_modification", label: "住宅の改修（手すり・段差解消など）" },
+          { value: "isolation", label: "外出の機会が少ない・孤立しがち" },
+          ...base
+        ];
+      } else if (who === "child" || who === "pregnancy") {
+        return [
+          { value: "pregnancy_birth", label: "妊娠・出産に関すること" },
+          { value: "child_medical", label: "子どもの医療費が心配" },
+          { value: "childcare_needed", label: "子どもの預け先が必要" },
+          { value: "single_parent", label: "ひとり親家庭" },
+          { value: "child_development", label: "子どもの発達が気になる" },
+          { value: "mental_health", label: "育児の不安・心身の不調" },
+          ...base
+        ];
+      } else if (who === "disability") {
+        return [
+          { value: "daily_life_difficulty", label: "日常生活の支援が必要" },
+          { value: "medical_cost", label: "医療費の負担を減らしたい" },
+          { value: "employment", label: "仕事・就労について" },
+          { value: "transportation", label: "外出・移動の支援" },
+          { value: "housing_modification", label: "住宅の改修" },
+          { value: "caregiver_burden", label: "介護者の負担軽減" },
+          { value: "mental_health", label: "精神的な不調" },
+          ...base
+        ];
+      } else {
+        return [
+          { value: "no_insurance", label: "健康保険に加入していない" },
+          { value: "job_loss", label: "失業・退職した" },
+          { value: "medical_cost", label: "医療費が高額" },
+          { value: "daily_life_difficulty", label: "日常生活が困難" },
+          { value: "mental_health", label: "心身の不調" },
+          { value: "health_checkup", label: "健診を受けたい" },
+          ...base
+        ];
+      }
+    }
+  }
+];
+
+// ============================================================
+// アプリの状態管理
+// ============================================================
+let currentStep = 0;
+let answers = {};
+
+function render() {
+  const app = document.getElementById("app");
+  if (currentStep < steps.length) {
+    renderQuestion(app);
+  } else {
+    renderResults(app);
+  }
+  renderStepIndicator();
+}
+
+function renderStepIndicator() {
+  const el = document.getElementById("stepIndicator");
+  const totalSteps = steps.length + 1;
+  let html = "";
+  for (let i = 0; i < totalSteps; i++) {
+    const cls = i < currentStep ? "done" : i === currentStep ? "active" : "";
+    html += `<div class="step-dot ${cls}"></div>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderQuestion(app) {
+  const step = steps[currentStep];
+  const options = step.optionsFunc ? step.optionsFunc(answers) : step.options;
+
+  let optionsHtml = "";
+  if (step.type === "single") {
+    optionsHtml = `<div class="options">` +
+      options.map(o =>
+        `<button class="opt-btn" data-value="${o.value}" onclick="selectSingle('${step.id}','${o.value}')">
+          ${o.icon ? `<span class="icon">${o.icon}</span>` : ""}${o.label}
+        </button>`
+      ).join("") + `</div>`;
+  } else {
+    const selected = answers[step.id] || [];
+    optionsHtml = `<div class="check-options">` +
+      options.map(o =>
+        `<button class="check-btn ${selected.includes(o.value) ? 'selected' : ''}"
+          data-value="${o.value}" onclick="toggleMulti('${step.id}','${o.value}')">
+          ${o.label}
+        </button>`
+      ).join("") + `</div>` +
+      `<button class="next-btn" id="nextBtn" onclick="nextStep()" ${!(answers[step.id] && answers[step.id].length) ? 'disabled' : ''}>
+        この内容で制度を検索する
+      </button>`;
+  }
+
+  app.innerHTML = `
+    <div class="question-card">
+      ${currentStep > 0 ? `<button class="back-btn" onclick="prevStep()">← 戻る</button>` : ""}
+      <h2>${step.question}</h2>
+      <p class="sub">${step.sub}</p>
+      ${optionsHtml}
+    </div>
+  `;
+}
+
+function selectSingle(stepId, value) {
+  answers[stepId] = value;
+  document.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected"));
+  document.querySelector(`.opt-btn[data-value="${value}"]`).classList.add("selected");
+  setTimeout(() => {
+    currentStep++;
+    render();
+  }, 200);
+}
+
+function toggleMulti(stepId, value) {
+  if (!answers[stepId]) answers[stepId] = [];
+  const idx = answers[stepId].indexOf(value);
+  if (idx >= 0) answers[stepId].splice(idx, 1);
+  else answers[stepId].push(value);
+
+  document.querySelectorAll(".check-btn").forEach(b => {
+    b.classList.toggle("selected", answers[stepId].includes(b.dataset.value));
+  });
+  const btn = document.getElementById("nextBtn");
+  if (btn) btn.disabled = !answers[stepId].length;
+}
+
+function nextStep() {
+  currentStep++;
+  render();
+}
+
+function prevStep() {
+  if (currentStep > 0) { currentStep--; render(); }
+}
+
+// ============================================================
+// 結果表示ロジック
+// ============================================================
+function renderResults(app) {
+  const who = answers.who;
+  const troubles = answers.troubles || [];
+
+  // マッチングに使う situation のセット
+  const situationSet = new Set(troubles);
+
+  // who に応じて追加
+  if (who === "self_elderly" || who === "family_elderly") {
+    situationSet.add("elderly_care");
+    situationSet.add("elderly_prevention");
+  }
+  if (who === "child") {
+    situationSet.add("child_raising");
+  }
+  if (who === "pregnancy") {
+    situationSet.add("pregnancy_birth");
+    situationSet.add("child_raising");
+  }
+  if (who === "disability") {
+    situationSet.add("disability");
+  }
+
+  // スコア計算
+  const scored = programs.map(p => {
+    let score = 0;
+    const matchedSituations = [];
+    p.situations.forEach(s => {
+      if (situationSet.has(s)) {
+        score += 10;
+        matchedSituations.push(s);
+      }
+    });
+    // troubles と直接一致すると高得点
+    troubles.forEach(t => {
+      if (p.situations.includes(t)) score += 5;
+    });
+    return { ...p, score, matchedSituations };
+  });
+
+  // スコア順にソートしてフィルタ
+  const results = scored
+    .filter(p => p.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  const tagClass = { kaigo: "tag-kaigo", kokuho: "tag-kokuho", kosodate: "tag-kosodate", shougai: "tag-shougai" };
+
+  let html = `<button class="back-btn" onclick="prevStep()">← 条件を変更する</button>`;
+  html += `<div class="results-section">`;
+  html += `<h2>あなたに該当する可能性がある制度（${results.length}件）</h2>`;
+
+  if (results.length === 0) {
+    html += `<div class="no-result"><div class="icon">🔍</div><p>該当する制度が見つかりませんでした。<br>板橋区の各相談窓口にご相談ください。</p></div>`;
+  } else {
+    results.forEach((p, i) => {
+      const isHigh = p.score >= 20;
+      html += `
+        <div class="result-card ${isHigh ? 'high' : ''}">
+          <span class="category-tag ${tagClass[p.category]}">${p.categoryLabel}</span>
+          ${isHigh ? '<span style="font-size:0.75rem;color:#f59e0b;font-weight:bold;margin-left:8px;">★ おすすめ</span>' : ''}
+          <h3>${p.name}</h3>
+          <p class="desc">${p.desc}</p>
+          <p class="desc" style="font-size:0.85rem;"><strong>対象：</strong>${p.target}</p>
+          <div class="contact"><strong>問い合わせ先：</strong>${p.contact}</div>
+        </div>
+      `;
+    });
+  }
+
+  html += `</div>`;
+  html += `<button class="restart-btn" onclick="restart()">最初からやり直す</button>`;
+  app.innerHTML = html;
+}
+
+function restart() {
+  currentStep = 0;
+  answers = {};
+  render();
+}
+
+// 初期表示
+render();
+</script>
+</body>
+</html>
